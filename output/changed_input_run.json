@@ -1,0 +1,97 @@
+{
+  "as_of": "2026-09-30",
+  "changed_input": "LLY fiscal 2025 operating income",
+  "from": 26302000000.0,
+  "to": 30000000000.0,
+  "before": {
+    "valuation": {
+      "status": "ok",
+      "price": 1157.0799560546875,
+      "price_date": "2026-09-30",
+      "base_margin": 0.27066637015119166,
+      "value_per_share": {
+        "low": 233.0556626291892,
+        "base": 485.1422269107207,
+        "high": 917.2379314952316
+      },
+      "price_relative_to_base_value": 2.3850324541376637,
+      "earlier_rule_base_value": 405.0985042603833,
+      "review_required": true
+    },
+    "suggestion": {
+      "action": "add nothing",
+      "add_nothing_reason": "No stocks are eligible.",
+      "proposed_allocation": {
+        "SGOV": 0.03,
+        "IEF": 0.37,
+        "USIG": 0.0,
+        "VT": 0.6
+      },
+      "lilly_assessment": {
+        "ticker": "LLY",
+        "status": "ok",
+        "price": 1157.0799560546875,
+        "price_date": "2026-09-30",
+        "valuation_date": "2026-09-30",
+        "base_value": 485.1422269107207,
+        "price_value_ratio": 2.3850324541376637,
+        "passes_discount_rule": false,
+        "review_required": true,
+        "review_status": "not reviewed",
+        "ai_check_status": "not_run",
+        "limit": 0.0,
+        "reasons_below_5_percent": [
+          "price does not meet the 20% discount rule",
+          "waiting for Miles's review of the filing inputs",
+          "AI filing check is not_run"
+        ]
+      }
+    }
+  },
+  "after": {
+    "valuation": {
+      "status": "ok",
+      "price": 1157.0799560546875,
+      "price_date": "2026-09-30",
+      "base_margin": 0.28201358321061265,
+      "value_per_share": {
+        "low": 247.97398714586868,
+        "base": 513.4075292377996,
+        "high": 969.2587057716378
+      },
+      "price_relative_to_base_value": 2.2537261145594774,
+      "earlier_rule_base_value": 427.51932212306696,
+      "review_required": true
+    },
+    "suggestion": {
+      "action": "add nothing",
+      "add_nothing_reason": "No stocks are eligible.",
+      "proposed_allocation": {
+        "SGOV": 0.03,
+        "IEF": 0.37,
+        "USIG": 0.0,
+        "VT": 0.6
+      },
+      "lilly_assessment": {
+        "ticker": "LLY",
+        "status": "ok",
+        "price": 1157.0799560546875,
+        "price_date": "2026-09-30",
+        "valuation_date": "2026-09-30",
+        "base_value": 513.4075292377996,
+        "price_value_ratio": 2.2537261145594774,
+        "passes_discount_rule": false,
+        "review_required": true,
+        "review_status": "not reviewed",
+        "ai_check_status": "not_run",
+        "limit": 0.0,
+        "reasons_below_5_percent": [
+          "price does not meet the 20% discount rule",
+          "waiting for Miles's review of the filing inputs",
+          "AI filing check is not_run"
+        ]
+      }
+    }
+  },
+  "statement": "Education, not investment advice."
+}
