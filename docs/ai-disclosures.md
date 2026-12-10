@@ -92,6 +92,6 @@ This capstone will not use either prediction as AI-closed evidence. Claude has n
 - [x] Complete every item marked "to be completed by Miles" (rule reasons: Miles chose to leave them as adopted for testing, 2026-12-10)
 - [x] Add what Miles saw before the new prediction, and who did the run
 - [x] List the AI help used for the final memo, launch post, video scripts and transcripts (Claude drafted all of them from Miles's answers)
-- [ ] Check that the README, memo, validation file, launch post and videos agree with this file
+- [x] Check that the README, memo, validation file, launch post and videos agree with this file (Claude, 2026-12-10, against the video transcripts)
 - [x] Miles confirmed the old Purdue key he pasted in chat was deleted (2026-12-10)
-- [ ] Miles reviews this file and confirms that it is accurate
+- [x] Miles reviews this file and confirms that it is accurate (2026-12-10)

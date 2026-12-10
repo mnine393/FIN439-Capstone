@@ -306,3 +306,8 @@ The full task-by-task log is `docs/ai-use-log.md`; the disclosure summary is `do
 7. **A general review could lift the AI half-limit,** contrary to my rules; removed.
 8. **Purdue's AI:** missed reported figures, stitched quotes together and divided total revenue by capital spending
    and called it sales to capital (section 6). The guard rejected those answers.
+9. **Claude's own errors on 2026-12-10, found by the full test run and by Miles before recording.** Rewriting this
+   record broke the Project 2 locked-prediction page, which read its text from this file (6 tests failed; it now reads
+   `docs/project2-submitted/validation-and-ai-use-corrected.md`). The Stocks page showed raw data in the Tesla
+   comparison, and a Project 2 rounding rule displayed both risk-free rates as 0.05 and the equity risk premium as 0.04
+   (true values 5.11%, 4.99% and 4.50%). Display only; no value or result changed. All 279 tests pass after the fixes.

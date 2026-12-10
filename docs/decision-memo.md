@@ -68,7 +68,8 @@ companies or the market is too optimistic. That is the reason for **defer**.
 ## What the system cannot establish
 
 - Whether these values are right. There is no test yet of whether the model's values predicted later returns.
-- Lilly, NVIDIA and Nike's operating income: the code estimated it; I have not reviewed it against the 10-Ks.
+- Lilly, NVIDIA and Nike's operating income: the code estimated it; I have not reviewed it against the 10-Ks. For
+  Lilly's 2025, the two estimating methods give $26.3 billion (used) or $43.0 billion, so its value could be much higher.
 - Banks, insurers and companies whose filings lack standard labels (JPMorgan Chase, Tesla's own DCF).
 - Whether the AI filing check is reliable: one company checked, three attempts, none passed in full.
 
