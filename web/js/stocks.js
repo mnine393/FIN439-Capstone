@@ -309,13 +309,13 @@ async function loadSuggestion(target, tickers) {
 export function renderStocks(root) {
   const tickers = loadTickers();
   root.innerHTML = `<div class="page">
-    <span class="eyebrow">Capstone · work in progress</span>
+    <span class="eyebrow">FIN 439 capstone · as of September 30, 2026</span>
     <h1 style="font-size:40px">Should the foundation own these stocks?</h1>
     <p class="lede" style="max-width:760px;margin-top:10px">Compass values each company with a discounted cash flow model built
       from its SEC filings, as known on September 30, 2026. Tesla uses the detailed Project 1 model. A stock can enter the
       portfolio only if it passes every rule Miles adopted for testing, and adding nothing is always allowed.</p>
-    <div class="banner caution" style="margin-top:14px"><span>!</span><span>These values are still being checked. The DCF
-      assumptions have not been reviewed by Miles, and values marked "Needs Miles's review" cannot be used yet.</span></div>
+    <div class="banner caution" style="margin-top:14px"><span>!</span><span>System status: deferred. The values are not yet
+      tested against later returns, and values marked "Needs Miles's review" use estimated filing figures, so they get 0%.</span></div>
     <form class="card stack" id="stock-form" style="margin-top:18px">
       <label class="field">Tickers (up to 15)
         <input class="input" id="stock-tickers" value="${escapeHtml(tickers.join(", "))}" autocomplete="off" spellcheck="false">

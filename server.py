@@ -38,8 +38,9 @@ import dcf
 import tesla_bridge
 import ai_filing_check
 
-AI_STATEMENT = ("AI use: OpenAI Codex (GPT-5.6-Terra) built the analysis engine; Claude built the website and helped "
-                "plan and check; the analysis and the decision are mine.")
+AI_STATEMENT = ("AI use: Claude (Claude Opus 5.5) planned, wrote and checked much of the code; OpenAI Codex "
+                "(GPT-5.6-Terra) wrote most of the engine; Purdue GenAI Studio (gpt-oss:120b) reads 10-K filings in "
+                "the Stocks check. The analysis choices and the decision are mine.")
 ADVICE_STATEMENT = "Education, not investment advice."
 app = FastAPI(title="Compass")
 LEGEND_KEYS = {
