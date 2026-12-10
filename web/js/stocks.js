@@ -189,7 +189,9 @@ function impliedGrowthLine(item) {
   if (implied === undefined) return "";
   const text = typeof implied === "number"
     ? `To justify today's price with everything else unchanged, revenue would need to grow about ${percent(implied, 1)} a year for five years.`
-    : `Growth rate implied by today's price: ${implied}.`;
+    : (Number(item.price_relative_to_value?.base) > 1)
+      ? "To justify today's price, revenue would need to grow more than 30% a year for five years (the highest rate tested)."
+      : `Growth rate implied by today's price: ${implied}.`;
   return `<p class="muted">${escapeHtml(text)}</p>`;
 }
 
