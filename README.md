@@ -1,59 +1,125 @@
-**AI use:** OpenAI Codex (GPT-5.6-Terra) built the analysis engine; Claude built the website and helped plan and check; the analysis and the decision are mine.
+**AI use:** Claude (Anthropic, Claude Code, Claude Opus 5.5) planned the work, wrote and checked much of the code and
+drafted the documents; OpenAI Codex (GPT-5.6-Terra) wrote most of the engine and the valuation, sizing and AI-check
+modules; Purdue GenAI Studio (gpt-oss:120b) reads 10-K filings inside the system. The analysis choices and the decision
+are mine (Miles Nine).
 
 **Education, not investment advice.**
 
-# Compass
+# Compass: company valuations joined to a portfolio decision
 
-**An investment committee in your pocket.** Compass is a point-in-time portfolio engine with a website. It tells an
-investment committee how to allocate, how likely the money is to last, and whether the process would actually have
-worked in real time.
+**FIN 439 capstone.** Compass values companies from their SEC filings (the corporate component) and passes each value
+to the Meridian Foundation's portfolio rules (the investment component), which decide whether to add the stock and how
+much. A Purdue GenAI Studio call reads each company's 10-K and checks the model's assumptions; code verifies every
+quote it gives. It reuses Project 1 (the Tesla model, in `tesla/`) and Project 2 (Compass); see
+[`docs/reuse-and-repair.md`](docs/reuse-and-repair.md).
 
-It has two modes on one engine:
+## The decision (as of September 30, 2026)
 
-- **Institution mode (the graded mandate):** the $100 million Meridian Foundation reserve, which pays out $750,000
-  every quarter and must earn inflation plus 4% a year.
-- **Personal mode:** any person's savings plan. Enter savings, a monthly contribution, a goal and the largest one-year
-  drop you could live with; Compass writes your rules, picks the lowest-risk mix that can reach the goal, and shows
-  your odds.
+**Intended user:** the Meridian Foundation investment committee: $100 million, $750,000 paid out each quarter, an
+objective of 7.35% a year, no fund above 60%, SGOV at least 3%. **Question:** should it add individual stocks, and how
+much of each?
 
-The universe is four low-cost funds: **SGOV** (Treasury bills, the cash reserve), **IEF** (7-10 year Treasury bonds),
-**USIG** (investment-grade corporate bonds) and **VT** (global stocks).
+1. **Action: keep the portfolio as it is** (SGOV 3%, IEF 37%, USIG 0%, VT 60%) and add no stocks now. None of the six
+   companies tested is priced at least 20% below its value (Lilly $1,157 against $485; NVIDIA $228 against $61).
+2. **System: defer.** The market prices NVIDIA and Lilly to grow more than 30% a year; the model caps growth at 15%.
+   The system cannot tell which is right, so it is not ready for real decisions.
 
-## The decision
+Committee ask, conditions and reversal triggers: [`docs/decision-memo.md`](docs/decision-memo.md). Every result without
+running code: [`output/capstone_output.md`](output/capstone_output.md). Tests, the AI record and the Locked
+Changed-Input Record: [`docs/validation-and-ai-use.md`](docs/validation-and-ai-use.md).
 
-**Intended user:** the Meridian Foundation investment committee (institution mode), and an individual saver (personal mode).
+## Run it
 
-**Decision (as of September 30, 2026):** reject the optimizer, hold the 60/40 benchmark within ranges (VT 60%, 55% to
-60%; IEF 37%, 32% to 42%; SGOV at least 3%), and adopt Compass as the committee's quarterly testing and monitoring
-tool. Only 2 of 1,771 mixes meet the mandate, the optimizer turned $100 million into $134.3 million against $200.6
-million for the 60/40 in a point-in-time backtest, its stop condition triggers, and lowering VT's expected return by 2
-points leaves no mix at all. Full memo: [`docs/decision-memo.md`](docs/decision-memo.md).
+You need Python 3.11 or newer. From this folder:
 
-## Repository map
+```bash
+python -m pip install -r requirements.txt
+python run.py
+```
+
+`python run.py` opens **http://127.0.0.1:8000**. Click **Stocks** in the menu: it values TSLA, NVDA, LLY, GOOGL, JPM
+and NKE as of 2026-09-30 and shows the portfolio suggestion. Those six run from the saved data in `data/`, with no
+internet and no key. If `python` is not found on Windows, use `py`. If port 8000 is busy, run
+`python -m uvicorn server:app --port 8001` and open http://127.0.0.1:8001.
+
+**Other tickers or dates** download from the SEC, Yahoo and FRED. The SEC requires a contact, so set one first
+(PowerShell): `$env:SEC_USER_AGENT = "Your Name your@email.com"`. It is sent only to sec.gov.
+
+## See every result without running anything
+
+[`output/capstone_output.md`](output/capstone_output.md): each company's inputs, value, price and the growth its price
+implies; the portfolio suggestion with every reason; the Tesla cross-component test; the locked record. To regenerate:
+
+```bash
+python run_capstone.py
+```
+
+## The AI filing check (the generative-AI component)
+
+`ai_filing_check.py`, function `run_check()`, guarded by `guard_response()`. Saved results are shown without any key.
+To run a new check you need a Purdue GenAI Studio key, set only in your own terminal and never in a file:
+
+```powershell
+$k = Read-Host "Purdue key" -AsSecureString; $env:GENAI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($k))
+$env:SEC_USER_AGENT = "Your Name your@email.com"
+python run_ai_check.py GOOGL --as-of 2026-09-30
+```
+
+If the API is unavailable: `python run_ai_check.py GOOGL --print-prompt` prints the exact prompt for the GenAI Studio
+web chat, and `--manual-output answer.txt` runs the same guard on the pasted answer.
+
+## Check it
+
+```bash
+python -m pytest -q
+```
+
+208 tests, no network and no AI calls. They include a hand-calculated DCF, the Project 1 Tesla values, the date and
+privacy rules, every portfolio gate and the AI guard.
+
+## Capstone files
+
+| Where | What |
+|---|---|
+| `dcf.py`, `dcf_data.py` | Company valuation: checked SEC inputs, prices, rates, beta, scenarios, sensitivity table |
+| `tesla_bridge.py`, `tesla/` | Runs the Project 1 Tesla model and compares its inputs with Compass's |
+| `sizing.py`, `data/reviews.json` | Miles's portfolio rules: discount, review and AI gates, limits, the suggestion |
+| `ai_filing_check.py`, `run_ai_check.py`, `data/ai_checks/` | The Purdue AI filing check, its guard and every saved attempt |
+| `run_capstone.py`, `run_changed_input.py`, `output/` | Visible output and the Locked Changed-Input run |
+| `web/js/stocks.js` | The Stocks page |
+| `docs/` | Memo, validation and AI use, locked prediction, launch post, manifest, data cards, rules record, AI-use log |
+
+## Known limitations
+
+- No test yet of whether the model's past values predicted later returns; that is why the system is deferred.
+- Growth is capped at 15%; Lilly, NVIDIA and Nike operating income is estimated and awaits review.
+- Banks cannot be valued; the AI check has run on one company and no attempt passed in full.
+- Full list: `docs/validation-and-ai-use.md`, section 8.
+
+---
+
+# Reused from Project 2: Compass portfolio engine
+
+Compass is a point-in-time portfolio engine with a website: how to allocate, how likely the money is to last, and
+whether the process would have worked in real time. **Institution mode** is the Meridian Foundation; **personal mode**
+is any saver's plan. The universe is four funds: **SGOV** (Treasury bills), **IEF** (7-10 year Treasury bonds),
+**USIG** (investment-grade corporate bonds) and **VT** (global stocks). The Project 2 decision and documents are kept
+unchanged in `docs/project2-submitted/`.
 
 | Where | What |
 |---|---|
 | `run.py`, `server.py` | Start the app; the web service that serves every page and result |
 | `web/` | The website (HTML, CSS, JavaScript; charts drawn with Plotly from `web/vendor/`) |
 | `mandate.py`, `recommendation.py` | The mandate rules and checks; the committee recommendation |
-| `cpi_signal.py`, `data.py`, `data/` | Point-in-time inflation (ALFRED), fund returns (Yahoo Finance), Treasury bill and yield data (FRED), saved copies |
-| `portfolio.py`, `mixes.py`, `frontier.py` | Mix search (5-point grid, optimizer for 9 to 15 holdings) and the efficient frontier |
-| `simulation.py`, `backtest.py`, `stress.py` | 10,000-path simulation, point-in-time backtest, stress run and stop condition |
-| `forecast.py`, `analyze.py` | Improved forecast, forecast accuracy test, crisis replays, portfolio analyzer |
-| `personal.py` | Personal plans: emergency reserve, required return, odds, ways to make it work |
+| `cpi_signal.py`, `data.py`, `data/` | Point-in-time inflation (ALFRED), fund returns (Yahoo Finance), Treasury data (FRED) |
+| `portfolio.py`, `mixes.py`, `frontier.py` | Mix search and the efficient frontier |
+| `simulation.py`, `backtest.py`, `stress.py` | 10,000-path simulation, point-in-time backtest, stress run |
+| `forecast.py`, `analyze.py` | Improved forecast, accuracy test, crisis replays, portfolio analyzer |
+| `personal.py` | Personal plans |
 | `committee.py`, `memos/` | Committee checks, votes and saved memos |
-| `legends.py`, `screens.py` | Buffett and Burry 13F holdings; Buffett and Burry stock screens from 10-K filings |
-| `assistant.py`, `assistant_offline.py` | Ask Compass chat: free built-in mode, optional Claude mode, number check |
-| `locked_run.py`, `output/` | The Locked Changed-Input run and the visible executed output |
-| `tests/` | 86 tests (`python -m pytest -q`) |
-| `docs/` | Decision memo, validation and AI use record, data cards, AI-use log |
-
-## Known limitations
-
-- 18 years of history (2008 to 2026) is short and unusual, and the answer is sensitive to expected-return estimates.
-- Yahoo adjusted prices are recalculated after later dividends, so they are not strictly point-in-time.
-- The forecast's three-year ranges are too wide (98% of past outcomes fell inside an 80% range).
-- Taxes are ignored and trading costs are a flat charge. Full list: `docs/validation-and-ai-use.md`, section 4.
+| `legends.py`, `screens.py` | Buffett and Burry holdings and screens |
+| `assistant.py`, `assistant_offline.py` | Ask Compass chat |
+| `locked_run.py`, `run_analysis.py` | Project 2's locked run and visible output (`output/visible_output.md`) |
 
 ## Legend portfolios
 
@@ -74,7 +140,7 @@ crisis replays (2008, 2020, 2022, a high-inflation year), a forecast range, and 
 were. **Ask Compass** (bottom-right button) answers questions by running the engine; it is free in its built-in mode
 and needs no key. See `docs/ai-assistant.md`.
 
-## Run it (one command)
+## Run the Project 2 pages
 
 You need Python 3.11 or newer. From this folder:
 
@@ -95,7 +161,7 @@ The additive endpoints are `POST /api/analyze`, `POST /api/compare`, `POST /api/
 If `python` is not found on Windows, try `py` instead of `python`. If port 8000 is busy, close the other program or
 run `python -m uvicorn server:app --port 8001` and open http://127.0.0.1:8001.
 
-## See the result without running anything
+## Project 2 visible output
 
 `output/visible_output.md` holds the material inputs, the decision date, the inflation figure as known, the three
 portfolios with their mandate verdicts, the stress run, the simulation and the backtest. To regenerate it:
@@ -104,13 +170,13 @@ portfolios with their mandate verdicts, the stress run, the simulation and the b
 python run_analysis.py
 ```
 
-## Check it
+## Project 2 tests
 
 ```bash
 python -m pytest -q
 ```
 
-The tests pin the hand-checked Meridian results, check that the backtest never uses future data (the look-ahead test),
+The Project 2 tests pin the hand-checked Meridian results, check that the backtest never uses future data (the look-ahead test),
 and cover personal mode, the stress run, the committee votes and the number checker. All tests pass.
 
 ## What each page shows

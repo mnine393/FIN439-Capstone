@@ -262,7 +262,7 @@ def institution_mandate_rules(mandate: Mandate) -> list[str]:
 
 def locked_record() -> dict:
     """Expose the locked prediction materials without changing their source records."""
-    validation = Path("docs/validation-and-ai-use.md").read_text(encoding="utf-8")
+    validation = Path("docs/project2-submitted/validation-and-ai-use-corrected.md").read_text(encoding="utf-8")
     output = Path("output/locked_run_output.txt").read_text(encoding="utf-8")
     prediction = validation.split("**My prediction, typed by me after help from Claude, exactly as written:**", 1)[1]
     prediction = prediction.split("**Expected direction:**", 1)[0].strip()

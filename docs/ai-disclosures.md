@@ -26,7 +26,7 @@ and put on GitHub before the run. Claude's plan also keeps the new run AI-closed
 | Claude (Claude Code desktop app): Claude Opus 5.5 and Claude Fable 5.2 for Project 2; Claude Opus 5.5 for the capstone | Plans the work, writes instructions for Codex, reviews code, runs tests and drafts documents. Built the website and Ask Compass, and wrote Project 2's first locked-run script (`locked_run.py`). Suggested most of the capstone's portfolio rules. | In use |
 | Ask Compass, optional Claude mode | Can answer questions using Compass results. It needs a paid Anthropic key. Claude tested this mode only with a stand-in for the AI, not a live one. | Built, not used live |
 | Ask Compass, built-in mode | Uses fixed rules, not generative AI. | Works without AI |
-| Purdue GenAI Studio | Planned to check company filings. `gpt-oss:120b` will be tested first. Miles has only used the service to list available models. | Not built or tested |
+| Purdue GenAI Studio API, `gpt-oss:120b` | Inside the system: reads each 10-K's Management's Discussion and Analysis and checks the model's assumptions (`ai_filing_check.py`, `run_check()`). Miles ran it live on Alphabet three times on 2026-12-08 with his own key; code guards every answer. | In use; three attempts saved in `data/ai_checks/` |
 
 Project 1's Tesla model, tests and memo were also built with help from Claude and Codex. The details are in Project 1's
 [validation and AI use record](https://github.com/mnine393/TICKER-research/blob/main/docs/validation-and-ai-use.md).
@@ -38,22 +38,28 @@ Project 1's Tesla model, tests and memo were also built with help from Claude an
 - **Claude suggested and Miles adopted for testing:** almost all of the other portfolio rules, plus Nike as a test
   company. Miles's first answers, Claude's suggestions and the rules adopted are in
   [portfolio-rules-record.md](portfolio-rules-record.md).
-- **Claude suggested:** the starting DCF assumptions. Miles has not reviewed them yet.
-- **To be completed by Miles:** reasons for the rules, a review of the DCF assumptions, company filing checks, the final
-  recommendation and the decision to approve, revise, defer or reject the system.
+- **Claude suggested, Miles decided (2026-12-08):** the three judgment assumptions. Miles kept the 15% growth cap and the
+  5-year beta, and changed the long-run return rule to halfway, with his reasons (`data-card-dcf.md`).
+- **Miles decided (2026-12-09 and 12-10):** the recommendation (keep the portfolio as it is), defer the system, and the
+  reversal triggers, which Claude drafted from his answers and he approved. Claude drafted the memo, validation record,
+  launch post, README, manifest and video scripts from his answers.
+- **Still open:** Miles's review of the estimated filing inputs for Lilly, NVIDIA and Nike.
 
 ## Checks and known AI mistakes
 
-- Claude has run the capstone's tests so far. **These are not Miles's checks.**
-- The DCF is not finished, and no company value from it should be used. Claude found missing data downloads, finance
-  mistakes and missing tests in Codex's work. One of Claude's own instructions, the first debt rule, was also wrong.
+- Claude ran the capstone's tests and the cold run. **These are not Miles's checks.** Miles's own checks are his AI
+  challenge, his locked prediction and its explanation, and his review of the documents.
+- Claude found missing data downloads, finance mistakes and missing tests in Codex's work. One of Claude's own
+  instructions, the first debt rule, was also wrong. All are fixed and tested; the list is in the validation record,
+  section 11.
 - Codex's first Yahoo download code would have sent Miles's name and email to Yahoo. Claude found this before the code
-  ran. The change that fixes it has not passed review and testing yet.
+  ran; it is fixed and a test checks it.
 - Claude suggested a VT range in Project 2 that broke the 60% limit, and it used the return gap for a different portfolio.
 - The details and repairs are in [reuse-and-repair.md](reuse-and-repair.md). Each task is listed in
   [ai-use-log.md](ai-use-log.md).
-- **Example required for the capstone:** a Purdue AI answer that Miles challenged or corrected. **To be completed by
-  Miles.** The 1970 date bug will not be used because Claude found it and Codex fixed it.
+- **Miles's challenge of the Purdue AI (2026-12-08):** the AI said "not found" for growth and margin figures that were
+  in Alphabet's filing; Miles caught it and changed a rule. Claude gave him three questions and formatted his answers.
+  Full record: validation record, section 6.
 
 ## Correction: earlier work described as written without AI
 
@@ -73,17 +79,19 @@ This capstone will not use either prediction as AI-closed evidence. Claude has n
 - **Week 15 prework:** Miles has not confirmed that it is complete. Claude had already mentioned possible date, unit and
   price mismatches, and had described some DCF problems. Miles's prework should list anything that could have
   influenced it. Claude has not seen or written an answer.
-- **New locked prediction:** not started. Miles will choose the input, write the prediction, put it on GitHub and do the
-  run with AI closed. Claude will not suggest inputs or answers, run the test early, or explain the result before Miles
-  saves it and writes an explanation. Anything Miles already knows that could affect the prediction will be listed with
-  it.
+- **New locked prediction (done, commit `a1b05a2`, 2026-12-08 18:25 ET):** Miles chose the input (Lilly's operating
+  income) and wrote the prediction with AI closed. Before writing, Claude gave him the blank form, a recap of how the
+  system works and facts he had already seen, and the current value of the input he named; Claude did not suggest an
+  input or an answer. Claude ran the test after the commit and then explained the result; Miles then said his
+  explanation aloud and Claude typed it. The record states all of this.
 
 ## Before submission
 
-- [ ] Update the status of each tool, with the Purdue AI's exact model name and the dates it was used
-- [ ] Add how the Purdue AI was used, how its answers were checked and Miles's own example
-- [ ] Complete every item marked "to be completed by Miles"
-- [ ] Add what Miles saw before the new prediction, and who did the run
-- [ ] List the AI help used for the final memo, launch post, video scripts and transcripts
+- [x] Update the status of each tool, with the Purdue AI's exact model name and the dates it was used
+- [x] Add how the Purdue AI was used, how its answers were checked and Miles's own example
+- [x] Complete every item marked "to be completed by Miles" (rule reasons: Miles chose to leave them as adopted for testing, 2026-12-10)
+- [x] Add what Miles saw before the new prediction, and who did the run
+- [x] List the AI help used for the final memo, launch post, video scripts and transcripts (Claude drafted all of them from Miles's answers)
 - [ ] Check that the README, memo, validation file, launch post and videos agree with this file
+- [x] Miles confirmed the old Purdue key he pasted in chat was deleted (2026-12-10)
 - [ ] Miles reviews this file and confirms that it is accurate

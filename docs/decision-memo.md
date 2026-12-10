@@ -1,106 +1,91 @@
-**AI use:** OpenAI Codex (GPT-5.6-Terra) built the analysis engine; Claude built the website and helped plan and check; the analysis and the decision are mine.
+**AI use:** Claude (Anthropic, Claude Code, Claude Opus 5.5) planned the work, wrote and checked much of the code and
+drafted this memo from my answers; OpenAI Codex (GPT-5.6-Terra) wrote most of the engine and the valuation, sizing and
+AI-check modules; Purdue GenAI Studio (gpt-oss:120b) reads 10-K filings inside the system. The analysis choices and the
+decision are mine.
 
 **Education, not investment advice.**
 
-# Decision memo: Meridian Foundation
+# Decision memo: should Meridian add individual stocks, and should it use Compass to decide?
 
-**To:** Meridian Foundation investment committee · **From:** Miles Nine · **Decision date:** September 30, 2026 (data as known on that date)
+**To:** Meridian Foundation investment committee · **From:** Miles Nine · **Date:** December 10, 2026 ·
+**Data as of:** September 30, 2026 · **Horizon:** the next 7 years, reviewed quarterly
 
 ## Recommendation
 
-**Reject the optimizer. Adopt the Compass app as the committee's testing and monitoring tool, keep it simple, and hold
-the 60/40 benchmark within set ranges.**
+**1. Action: keep the portfolio as it is: SGOV 3%, IEF 37%, USIG 0%, VT 60%. Add no individual stocks now.**
+In my words: not because these stocks are bad, "but because we can't trust the system to act on them."
 
-The optimizer only works on 2 of 1,771 possible mixes. Historically it would have turned $100 million into only
-$134 million, while the simple 60/40 split turned it into $201 million. So it makes sense to reject the optimizer.
+- **Condition:** this holds if the committee is comfortable with the current mix. That mix is expected to return about
+  6.98% a year, a little below the 7.35% objective, with a 43.9% chance of meeting the objective over 7 years. "If they
+  want more aggressive growth, then maybe buy some of the stocks anyway," but that decision should not rest on this
+  system's values yet.
+- **Committee ask:** (1) tell me whether Meridian wants more aggressive growth than the current mix gives; (2) approve
+  keeping the current mix this quarter; (3) defer the decision on the system until the tests below are done.
 
-## The mandate
+**2. System: defer.** Compass works as built, but I would not use its stock values for a real decision yet. "Not
+wanting to invest in some of the best stocks there are doesn't really make sense to me." Before I could approve it, I
+need to "see better output that makes sense." Concretely: the tests under *What would move this to approve*.
 
-$100 million, paying $750,000 every quarter, held in four funds: SGOV (Treasury bills), IEF (government bonds),
-USIG (corporate bonds) and VT (global stocks). The objective is a return of at least inflation as known plus 4%:
-3.35% (the August 2026 Consumer Price Index, first published September 11, 2026) + 4% = **7.35% a year**. The rules
-are long-only, no fund above 60%, and at least 3% in SGOV and IEF (one year of payouts). The benchmark is 60% VT and
-40% IEF.
+## Who it is for and the constraints
 
-## Evidence
+The Meridian Foundation's investment committee: a $100 million endowment paying $750,000 a quarter, with an objective
+of 7.35% a year (inflation plus 4%). Mandate limits: no fund above 60%, SGOV at least 3%. Rules I adopted for adding
+stocks: at most 5% per stock, 20% in all individual stocks and 4 stocks; paid for by selling VT only; a stock is a
+candidate only if its price is at least 20% below its value. A stock with unreviewed filing data, or a failed or
+missing AI check, gets 0%. Edition A and B are kept and not submitted, as the course page directs; every input here is
+limited to information public on September 30, 2026.
 
-| | Equal weight | 60/40 benchmark | Optimizer (constrained) |
-|---|---|---|---|
-| Mix (SGOV / IEF / USIG / VT) | 25 / 25 / 25 / 25 | 0 / 40 / 0 / 60 | 0 / 10 / 30 / 60 |
-| Expected return / volatility | 4.47% / 5.80% | 7.02% / 10.29% | 7.36% / 11.23% |
-| Mandate verdict | Fails: return below 7.35% | Fails: return below 7.35% | Passes every rule |
-| Chance of averaging 7.35% over 7 years (10,000 simulations) | 9.67% | 44.27% | 47.23% |
-| Backtest, July 2011 to September 2026: $100 million became | $126.1 million | **$200.6 million** | $134.3 million |
-| Worst drop in the backtest | -17.78% | -22.99% | -27.24% |
+## What the system found
 
-What the app found:
+| Company | Price | Model value per share (low to high) | Price / value | Growth the price implies, years 1 to 5 |
+|---|---|---|---|---|
+| NVIDIA | $228.38 | $60.81 ($36.52 to $90.36) | 3.76 | more than 30% a year |
+| Eli Lilly | $1,157.08 | $485.14 ($233.06 to $917.24) | 2.39 | more than 30% a year |
+| Alphabet (GOOGL) | $344.08 | $167.39 ($98.91 to $260.45) | 2.06 | 28.4% a year |
+| Nike | $35.40 | $33.46 ($20.90 to $50.83) | 1.06 | 2.2% a year |
+| Tesla | $354.81 | $29.05 (Project 1 model, base FCFE) | 12.21 | not computed |
+| JPMorgan Chase | n/a | not valued: banks are outside this method | n/a | n/a |
 
-1. **The target is barely reachable.** Only 2 of 1,771 mixes meet every rule and the objective.
-2. **The optimizer lost in real time.** In a point-in-time backtest that used only data known at each month, the
-   optimizer ended $66 million behind the 60/40 benchmark. It also had the deepest drop, and for 58 months no mix
-   could meet the objective at all.
-3. **It is not stable.** The stop condition triggered. Using a shorter data window moves its mix by 55 to 60
-   points, and any trading cost of 10 basis points or more pushes it below the objective.
-4. **It breaks under a realistic surprise.** In my Locked Changed-Input Record, lowering VT's expected return by
-   2 points left no mix that meets the rules, and the chance of reaching the objective fell from 47.2% to 36.3%.
-5. **A stricter forecast points the same way.** The improved forecast draws whole 12-month stretches of history and
-   starts from September 2026 yields. With it, the 60/40 has the better poor case after 7 years of payouts ($83.7
-   million against $81.2 million at the 10th percentile) and about the same chance of staying above $100 million
-   (79.15% against 78.30%).
-6. **The committee review agrees.** The Indexer and the Risk Skeptic vote Oppose and the Endowment Builder votes
-   Approve with conditions. The outcome is Oppose. The votes come from checks computed by code.
+No company passes the 20% discount rule, so the suggestion is **add nothing**. The market is pricing NVIDIA, Lilly and
+Alphabet to grow sales about twice as fast as my model allows. My model caps growth at 15%, fades it to 2.5% after year
+5, and uses a five-year average margin. The system cannot tell whether my model is too cautious for exceptional
+companies or the market is too optimistic. That is the reason for **defer**.
 
-**Honest limit:** the 60/40 benchmark is also expected to fall short of the objective (7.02% against 7.35%). No
-simple, stable mix reliably reaches 7.35% with these funds and rules. The optimizer only "passes" on paper, by a
-hundredth of a point.
+## Evidence the system works as built
 
-## Material assumptions and sensitivities
+- **Integration:** each company's value (corporate component) is passed to the portfolio rules (investment component),
+  which apply the discount, review and AI gates and test the result against the mandate.
+- **Generative AI, guarded and challenged:** Purdue's AI reads the 10-K and checks the model's assumptions. On Alphabet
+  it first missed the 15% growth and 32% margin in the filing; I caught it and changed a rule. Later answers made up
+  quotes and did the wrong sales-to-capital math; the code's guard rejected them. Alphabet's check stands as failed.
+- **Locked prediction:** committed before the run (commit `a1b05a2`). Raising Lilly's 2025 operating income from $26.3
+  billion to $30 billion raised its value 5.8% (I predicted about 3%), and the suggestion did not change (I predicted
+  more Lilly). Lilly would need a value of at least $1,446 to pass the discount rule.
+- **Cross-component test:** the Project 1 Tesla model and Compass disagree on price ($378.25 on Sept. 24 against
+  $354.81 on Sept. 30), the risk-free rate (5.11% against 4.99%) and dates, so the system reports them as not compatible
+  instead of blending them. Compass's own DCF cannot value Tesla because Tesla's filings lack usable debt labels.
 
-- **Expected returns are all-history averages** of monthly returns, July 2008 to September 2026: VT 9.88%, USIG 3.87%,
-  IEF 2.73%, SGOV 1.38% a year. Volatility is the risk measure.
-- **The objective depends on inflation as known** (3.35%). A higher inflation print raises the 7.35% target one for one.
-- **Sensitivities from the stress run:** lowering VT or USIG by 1 point leaves no mix that meets the mandate; using
-  only the last 60 or 36 months moves the optimizer's mix by 55 to 60 points; a 10 basis point trading cost pushes it
-  below the objective. Lowering VT by 2 points cuts the 60/40's chance of meeting the objective from 44.3% to 32.5%.
+## What the system cannot establish
 
-## Principal risks and failure conditions (for the 60/40)
+- Whether these values are right. There is no test yet of whether the model's values predicted later returns.
+- Lilly, NVIDIA and Nike's operating income: the code estimated it; I have not reviewed it against the 10-Ks.
+- Banks, insurers and companies whose filings lack standard labels (JPMorgan Chase, Tesla's own DCF).
+- Whether the AI filing check is reliable: one company checked, three attempts, none passed in full.
 
-- **Return shortfall:** expected 7.02% against the 7.35% objective; a 37.26% chance of dipping below $90 million
-  within seven years (10,000 simulations).
-- **Market drops:** replaying real crises on this mix gives -26.1% in the 2008 financial crisis, -10.3% in the 2020
-  COVID crash and -19.0% in the 2022 rate shock, when stocks and bonds fell together.
-- **Inflation:** a high-inflation year hurts both VT and IEF and raises the objective at the same time.
-- **Failure condition:** the plan needs a committee review if the portfolio falls below $90 million or if inflation
-  moves the objective by more than 1 point (see the triggers below).
+## What would move this to approve
 
-## Allocation range
+1. A test of whether the model's past values predicted later returns, against the market.
+2. My review of the estimated filing inputs for Lilly, NVIDIA and Nike.
+3. A sensitivity run with a higher growth cap, reported next to the current one, decided on reasons and not on results.
+4. AI checks that pass the guard for the companies being considered.
 
-| Fund | Target | Range |
-|---|---|---|
-| VT (global stocks) | 60% | 55% to 60% (60% is the mandate cap) |
-| IEF (government bonds) | 37% | 32% to 42% |
-| SGOV (Treasury bills, payout reserve) | 3% | at least 3% |
-| USIG (corporate bonds) | 0% | 0% |
+## Reversal triggers
 
-The 3% in SGOV holds one year of payouts in cash, so a payout never forces a sale in a downturn.
+- **Buy:** a company's price falls to at least 20% below its value and it passes the review and AI checks; or the
+  committee asks for more growth and the tests above support the values.
+- **Approve the system:** the four items above are done and the values make sense against the market.
+- **Reject the system:** the backtest shows its values did no better than chance, or the AI check keeps failing.
+- **Change the mix:** the expected return gap to the 7.35% objective widens, or the mandate changes.
 
-## Conditions and triggers
-
-- **Rebalance trigger:** rebalance back to target when VT leaves 55% to 60%, including any rise above the 60% cap, or
-  when SGOV falls below 3%.
-- **Monitoring:** re-run Compass every quarter with the newest data, and record the chance of meeting the objective.
-- **Review trigger:** call a committee review if inflation as known moves the objective by more than 1 point, or if
-  the portfolio falls below $90 million.
-- **Reversal trigger:** I would reconsider the optimizer only if it beats the 60/40 benchmark in the backtest *and*
-  stops changing its mix so much when the data changes (the stop condition clears).
-
-## Committee ask
-
-1. Approve holding the 60/40 benchmark within the ranges above, and reject the optimizer.
-2. Adopt Compass as the quarterly testing and monitoring tool.
-3. Decide on the gap. The 60/40 is expected to earn about 0.3 points less than the 7.35% objective. Either accept
-   that shortfall, or revisit the 4% real return target or the payout.
-
-*Sources: Yahoo Finance monthly adjusted prices; FRED (Treasury bill rates); ALFRED (Consumer Price Index as known on
-each date). Full numbers: `output/visible_output.md` and the app. Validation and AI use:
-`docs/validation-and-ai-use.md`.*
+Supporting files: `output/capstone_output.md` (all results), `docs/validation-and-ai-use.md` (tests, AI record, locked
+record), `docs/locked-prediction.md`.

@@ -1,127 +1,105 @@
-**AI use:** OpenAI Codex (GPT-5.6-Terra) built the analysis engine; Claude built the website and helped plan and check; the analysis and the decision are mine.
+**AI use:** Claude (Anthropic, Claude Code, Claude Opus 5.5) planned the work, wrote and checked much of the code and
+drafted this record; OpenAI Codex (GPT-5.6-Terra) wrote most of the engine and the valuation, sizing and AI-check
+modules; Purdue GenAI Studio (gpt-oss:120b) reads 10-K filings inside the system. The analysis choices and the decision
+are mine. Where my own words are quoted, they are marked.
 
 **Education, not investment advice.**
 
-# Validation and AI use
+# Validation and AI use: capstone
 
-Contents: 1. Sources and as-of boundary · 2. Tests · 3. Results · 4. Limitations · 5. AI use · 6. Locked Changed-Input Record
+The Project 2 record as submitted is in `docs/project2-submitted/validation-and-ai-use.md`; the version with the later AI-use correction is `validation-and-ai-use-corrected.md` beside it. This record covers what the
+capstone adds: company valuations, the Tesla bridge, the portfolio suggestion and the Purdue AI filing check.
 
 ## 1. Sources and as-of boundary
 
-| Data | Source | Coverage | As-of rule |
-|---|---|---|---|
-| Fund total returns (IEF, USIG, VT, SGOV) | Yahoo Finance monthly adjusted close | July 2008 to September 2026, 219 months | Saved in `data/monthly_returns.csv` (downloaded 2026-11-12) |
-| Cash proxy before SGOV existed | FRED, 3-month Treasury bill rate (TB3MS) | July 2008 to June 2020, 144 months | Monthly return = rate / 12 |
-| Inflation | ALFRED, Consumer Price Index (CPIAUCSL) vintages | One vintage per decision date | The value as first published on or before the decision date; never today's revised figure |
+Decision date for every result: **September 30, 2026.** Every input must be public on or before that date.
 
-- **Decision date:** September 30, 2026. Inflation as known: **3.35%** (August 2026, first published September 11, 2026,
-  confirmed from ALFRED vintages). Return objective: 3.35% + 4% = **7.35%**.
-- **Backtest boundary:** each month-end from June 2011 uses only returns up to that month-end and the Consumer Price Index
-  vintage of that date (`data/cpi_vintages.csv`, 183 decision dates).
-- Data cards: `docs/data-card.md` (inflation) and `docs/data-card-prices.md` (fund returns).
+| Input | Source | Definition and transformation | As-of rule | Data card |
+|---|---|---|---|---|
+| Company financials | SEC company facts (XBRL), `data/screens/` | Revenue, operating income, tax, debt, cash, equity, shares; fiscal years must line up | Facts filed on or before the decision date; a saved file is used only if it proves coverage | `data-card-dcf.md` |
+| Operating income when not reported | Same SEC facts | Rule B: pretax income minus nonoperating items; rule C: revenue minus costs. Either one sets "review required" | Same | `data-card-dcf.md` |
+| Stock prices | Yahoo daily plain close, `data/valuation_prices/` | Plain close on or before the decision date for market value; adjusted close only for beta | Daily data checked for gaps; a close within 10 days of the date | `data-card-dcf.md` |
+| Risk-free rate and corporate bond yield | FRED GS10 and BAA | Monthly percent divided by 100 | Latest value no more than 2 months before the decision month; no fallback values | `data-card-dcf.md` |
+| Beta | Company and VT monthly total returns | 36 to 60 complete months, adjusted 0.67 × raw + 0.33 | Months ending by the decision date | `data-card-dcf.md` |
+| 10-K text for the AI check | SEC EDGAR primary document, `data/ai_checks/sources/` | HTML stripped; Item 7 found by its heading, else Item 1A; first 60,000 characters, cut recorded | Latest 10-K filed on or before the decision date | `data-card-ai-check.md` |
+| Tesla Project 1 model | `tesla/` (Project 1 repository, commit `ec5fa92`) | Run offline; saved and recomputed outputs must match within 0.00005 | Project 1's own date, September 24, 2026, shown next to Compass's | `data-card-dcf.md` |
+| Fund returns, inflation, mandate | Project 2 (unchanged) | See the Project 2 record | Same as Project 2 | `data-card.md`, `data-card-prices.md` |
+
+**Exclusions.** Banks and insurers (JPMorgan Chase) are outside this valuation method. Companies whose filings lack
+usable debt labels (Tesla's own filing) are reported as not suitable, never filled in. Multi-class companies carry a
+warning. **Privacy.** The SEC contact comes only from the `SEC_USER_AGENT` setting and is sent only to sec.gov; Yahoo
+gets a generic header; the Purdue key comes only from `GENAI_API_KEY` at the moment of the call and is never saved,
+printed or committed. A test checks each of these. **Reuse.** What came from Project 1 and Project 2, and the four
+repairs made to them, are in `docs/reuse-and-repair.md`.
 
 ## 2. Tests
 
-`python -m pytest -q` runs 86 tests; **all 86 pass** (2026-11-23). No test calls an AI service.
+`python -m pytest -q` runs **208 tests; all 208 pass** (2026-12-10, also in the cold run). No test calls the network or an AI service.
 
 | What is tested | How |
 |---|---|
-| Known answers | The Lab 15 Meridian answer (0/20/25/55, 6.51%, 9.44%) and the Lab 16 as-of table (AAA +1.98%, BBB -1.02%, CCC +0.91%) |
-| Regression pins | Every hand-checked foundation number: weights, returns, volatilities, the 2 of 1,771 frontier count, simulation and backtest results |
-| No look-ahead | Change every return after a month-end to a wild value; the portfolio chosen at that month-end must not change (institution and personal backtests) |
-| Independent check | Personal mode was recomputed in a separate script written from the raw data only; required real return 4.52%, mix 0/15/15/70, chance of the goal 40.54%: all match |
-| Mandate verdicts | Equal weight and 60/40 get the right pass or fail per rule; reserve and drop limits bind when they should |
-| Stress and stop rule | Each case changes one input; the stop condition triggers on the right cases |
-| Committee | Votes follow the checks; the number checker flags an invented "40.0%" and accepts printed numbers |
-| Website | Every page loads its scripts and data; the default plan request returns the pinned 40.54% |
-| Improved forecast | 12-month blocks stay consecutive; the forecast mean matches the blended assumption; yields dated after the forecast date are never used; a table without dates is refused |
-| Accuracy test | Each past forecast uses only returns and yields up to its own date; changing a later return leaves it unchanged |
-| Portfolio analyzer | Every section is returned for funds, stocks and mixes with short histories; risk shares add to 100%; crisis replays label estimated holdings |
-| Ask Compass | A fake AI client proves the tools run the real engine, invented numbers are flagged, and the free built-in mode answers what-ifs with checked numbers |
+| Known answers | A full DCF for an imaginary company is recomputed by hand in the test (debt, cash, minority interest, non-unit beta) and must match to 1e-9; under both long-run rules |
+| Known answer: Tesla | The Project 1 model is rerun offline and every saved value (base FCFE $29.0495, FCFF $27.2214, four scenarios) must match |
+| Timing and look-ahead | Prices dated after the decision date, stale rates and fallback rates are refused; partial first-year cash flows use exact day counts |
+| Data failures | Missing debt labels, missing operating income, mixed balance-sheet dates, short price history and bad share classes each give a stated status, never a guess |
+| Sensitivity | WACC 7% to 11% by long-term growth 1.5% to 3.0%, with invalid cells marked; implied growth found, not found, and blocked by an invalid scenario |
+| Portfolio rules | Each gate (status, price, discount at exactly 0.80, review, each AI status), the 4-stock limit, the 20% cap, VT funding, and "add nothing" |
+| AI guard | Exact and normalized quotes pass; paraphrased or stitched quotes, missing or repeated claims, bad JSON and unsupported numbers fail; every problem is recorded |
+| Privacy | The key is never in records or errors; Purdue requests carry no SEC contact and SEC requests carry no key |
+| Endpoints | One and many tickers, duplicates, 16 tickers rejected, future dates rejected, no NaN in responses |
 
-## 3. Results (institution mode, decision date September 30, 2026)
+## 3. Cold run
 
-| Portfolio | Mix (SGOV/IEF/USIG/VT) | Expected return | Mandate verdict |
-|---|---|---|---|
-| Equal weight | 25/25/25/25 | 4.47% | Fails: return below the 7.35% objective |
-| 60/40 benchmark | 0/40/0/60 | 7.02% | Fails: return below the 7.35% objective |
-| Constrained portfolio (the optimizer) | 0/10/30/60 | 7.36% | Passes every rule |
+Passed on 2026-12-10: a fresh copy of the public repository installed, passed all 208 tests and served every page. Details in section 9.
 
-- **Frontier:** only 2 of 1,771 long-only mixes meet every rule.
-- **Will the money last** (10,000 paths, seven years, $750,000 paid each quarter): the optimizer has a 47.23% chance of
-  meeting the objective and a 40.00% chance of dipping below $90 million (60/40: 44.27% and 37.26%).
-- **Would it have worked** (point-in-time, July 2011 to September 2026): $100 million became $134.3 million under the
-  optimizer, against $200.6 million for the 60/40 benchmark; worst drop -27.24% against -22.99%; the objective was out of
-  reach in 58 of 183 months.
-- **Stress run:** the stop condition is **triggered**. Eight single changes move a weight by more than 20 points or leave no
-  mix: VT one point lower and USIG one point lower leave no mix; the last 60 or 36 months move weights by 55 and 60
-  points; a 10 basis point trading cost already drops the optimizer below the objective.
-- **AI committee:** Endowment Builder approve with conditions; Indexer oppose; Risk Skeptic oppose. Outcome: **Oppose**.
-- **Improved forecast** (12-month blocks of history, September 2026 yields, uncertain averages; seven years with
-  payouts): 60/40 benchmark 10th percentile $83.7 million, median $132.3 million; optimizer $81.2 million and
-  $134.4 million. Chance of ending at or above $100 million: 79.15% against 78.30%.
-- **Forecast accuracy** (60/40, 148 one-year forecasts made with only the data known at the time): the improved
-  method's 80% range caught 83.78% of real outcomes (the simple method: 87.16%), with a lower error score (0.0223
-  against 0.0230). At three years both ranges are too wide (98.39% and 95.97% caught).
-- Full detail: `output/visible_output.md`.
+## 4. Results
 
-## 4. Limitations
+All results are in `output/capstone_output.md`, generated by `python run_capstone.py`. Summary:
 
-- **Short and unusual history.** 18 years includes 2008, near-zero rates until 2022 and the 2022 bond crash. Expected
-  returns estimated from it are noisy; the stress run shows the answer is sensitive to them.
-- **Cash proxy.** Before mid-2020, SGOV is replaced by the Treasury bill rate, which ignores small fund costs.
-- **Adjusted prices are not strictly point-in-time.** Yahoo recalculates adjusted prices after later dividends; the
-  effect on monthly total returns is small but not zero.
-- **Mean-variance with 5-point steps.** Volatility is the risk measure, and the grid cannot pick weights between steps.
-- **Simulation assumes the future resembles past months.** The original bootstrap draws real historical months
-  independently. The improved forecast draws 12-month stretches and starts from today's yields, but it still cannot
-  produce a regime longer than history shows, such as a decade of high inflation.
-- **Forward-looking assumptions are simple.** Stocks are assumed to earn the bill yield plus beta times a 4.5% equity
-  risk premium, a common long-run assumption, not a measured fact. The three-year forecast ranges are too wide.
-- **Four funds only.** No real estate, commodities or inflation-protected bonds; a next version would add an
-  inflation-protected bond fund, since the objective is tied to inflation.
-- **Taxes are ignored,** and trading costs are a flat basis-point charge.
-- **Personal mode is an illustration** for one example person; it is not advice for anyone.
+| Company | Price | Base value | Price / value | Limit | Main reason |
+|---|---|---|---|---|---|
+| NVIDIA | $228.38 | $60.81 | 3.76 | 0% | Fails the 20% discount rule |
+| Eli Lilly | $1,157.08 | $485.14 | 2.39 | 0% | Fails the discount rule |
+| Alphabet | $344.08 | $167.39 | 2.06 | 0% | Fails the discount rule; AI check failed |
+| Nike | $35.40 | $33.46 | 1.06 | 0% | Fails the discount rule |
+| Tesla | $354.81 | $29.05 (Project 1) | 12.21 | 0% | Fails the discount rule |
+| JPMorgan Chase | n/a | not valued | n/a | 0% | Banks are outside the method |
 
-## 5. AI use
+**Suggestion: add nothing.** The portfolio stays SGOV 3%, IEF 37%, USIG 0%, VT 60%.
 
-| Tool and version | Dates | What it did | My check |
-|---|---|---|---|
-| OpenAI Codex CLI 0.167.0, model GPT-5.6-Terra | 2026-11-10 to 2026-11-17 | Wrote the analysis engine: mandate, inflation signal, data, search, frontier, simulation, backtest, stress run, personal mode, committee checks and votes, the JSON service, and the tests | Claude reran the results and tests on my computer (Codex could not run Python here), checked personal mode against a separate calculation, and sent several bugs back to Codex (see the log). My own check: to be completed by Miles |
-| OpenAI Codex CLI 0.167.0, model GPT-5.6-Terra | 2026-11-18 to 2026-11-23 | Builds F to L: any-ticker plans, the improved forecast, the accuracy test, crisis replays, the portfolio analyzer, the risk quiz, and the decision in the visible output | Claude ran each build's tests on my computer and sent builds with bugs (below) back to Codex. I reported that the Analyze tab was not working. My own check: to be completed by Miles |
-| OpenAI Codex CLI 0.167.0, model GPT-5.6-Terra | 2026-11-17 | Wrote the six saved committee memos from the code-generated fact sheets | The number checker found no invented numbers; one sentence that compared the return with the 4% spread instead of the 7.35% objective was corrected |
-| Claude (Anthropic, Claude Code desktop app; Claude Opus 5.5 and Claude Fable 5.2) | 2026-11-10 to 2026-11-23 | Planned the project, wrote the build instructions for Codex, checked every number, fixed small bugs it found, built the website under `web/` and the Ask Compass assistant (`assistant.py`, `assistant_offline.py`), and drafted this record, the README and the memo layout | The decision and the locked prediction are mine. My own review of the site and these documents: to be completed by Miles |
+**Sensitivity.** Each company carries low and high scenarios (growth ±3 points, margin ×0.8 or ×1.1, WACC ±1 point),
+the WACC-by-long-term-growth table, the growth rate today's price implies, and its value under the earlier long-run
+rule. Alphabet at the filing's latest growth and margin (15%, 32%) is worth $206.22, still far below $344.08. No
+company's high scenario reaches its price except Nike ($50.83 against $35.40), and Nike's base value does not pass the
+discount rule.
 
-Material errors the AI made and how they were caught:
+**Highest-risk claim.** The claim that matters most is "these stocks are overpriced." The system cannot establish it:
+the market implies growth of more than 30% a year for NVIDIA and Lilly, and the model caps growth at 15%. That is why
+the system decision is **defer**, not approve.
 
-1. Codex named a file `signal.py`, which hid Python's own `signal` module and crashed the app; found by running it.
-2. Codex invented the inflation publication date (month end plus 14 days); replaced with the real ALFRED date
-   (September 11, not September 14).
-3. The transaction-cost stress measured turnover against the portfolio itself, so costs never mattered; fixed to
-   measure from the 60/40 benchmark, which revealed that a 10 basis point cost breaks the objective.
-4. The first backtest charged costs only to the optimizer; fixed so every strategy pays for its rebalancing.
-5. Personal mode first forced 72% of the portfolio into cash forever and took 104 seconds; redesigned so the emergency
-   reserve is set aside first, and sped up to about 2 seconds.
-6. The first website parsed "$1.0 million" as $1 and reported a 100% chance of reaching the goal; caught on screen.
-7. The optimizer for 9 to 15 holdings took two minutes and wrongly said no mix existed; a separate check showed a
-   10.6% return was possible. It was rewritten to take about 6 seconds and find the mix.
-8. The first improved-forecast build crashed on every custom portfolio (a date conversion error) and would have
-   downloaded interest rates hundreds of times per accuracy test; caught by running the tests, sent back.
-9. Crisis replays crashed for any stocks that did not exist in 2008; fixed to estimate them from the market and label
-   them as estimated.
-10. A later fix broke the analyzer for every portfolio holding VT or IEF. I saw it in the app ("things in the analyze
-    tab don't work") while it was also being traced in testing; the cause was data stored where pandas compares it.
-11. **The improved forecast silently used interest rates from January 1970.** A return table reached the forecast without
-    its dates, and the code treated it as starting in 1970, so bond forecasts were about 7.8% instead of about 5% on the
-    Institution page and in the visible output. It did not crash; it gave wrong numbers. Claude noticed that the
-    forecasts did not match earlier results and traced the cause to yield dates of 1970. Codex fixed it. The code now
-    refuses undated data, and the output prints the yield dates used.
-12. Two numbers in the visible output were off: the personal example printed dollars on a $100 million base, and two
-    columns printed raw unformatted numbers. Both fixed.
+## 5. Cross-component test
 
-The full task-by-task record is `docs/ai-use-log.md`.
+**Test:** the corporate component (the Project 1 Tesla model) and the investment component (Compass) both need
+Tesla's price, risk-free rate and share count. `tesla_bridge.bridge()` compares them item by item and reports
+`compatible: False`. Material differences: price $378.25 (September 24) against $354.81 (September 30), a 6.2% gap;
+risk-free rate 5.11% (Treasury, September 23) against 4.99% (FRED GS10, September 30); valuation dates 6 days apart;
+Compass cannot compute a share count, beta or WACC for Tesla because Tesla's filing lacks usable debt labels.
+**Result:** the system does not blend the two. It keeps Project 1 as Tesla's value, prices it at Compass's September 30
+close, and shows both dates. **Second test (shared input changed):** the Locked Changed-Input Record (section 7) changed
+one corporate input and traced it through the value into the portfolio rules.
 
-### Capstone: AI challenge record (Purdue GenAI filing check)
+## 6. The generative-AI component
+
+**File and function:** `ai_filing_check.py`, `run_check()` (guard: `guard_response()`); run with
+`python run_ai_check.py TICKER --as-of 2026-09-30`. **What it does that code cannot:** reads the prose of a 10-K's
+Management's Discussion and Analysis and says whether the company's reported figures support or contradict the model's
+growth, margin and sales-to-capital assumptions, quoting the filing. **Guard (code, not AI):** the answer must be valid
+JSON with one finding per claim; every supporting or contradicting quote must appear word for word in the filing;
+every number in an explanation must appear in its quote or claim. Otherwise the whole answer is rejected, never
+repaired. **Effect on the decision:** a failed, missing or empty check gives the stock 0%; a verified problem halves
+its limit until I review it. Every attempt is saved in `data/ai_checks/`.
+
+### My challenge of the AI, and what it changed
 
 **AI challenge record: GOOGL, decision date 2026-09-30**
 AI record: `data/ai_checks/GOOGL_2026-09-30_20261208T191856107140Z.json` (gpt-oss:120b, status `no_problem`)
@@ -186,53 +164,145 @@ calculations in quotes. A failed check gives 0%; GOOGL is also below the 20% dis
 3. **My view on growth and margin (point 2)** is recorded here but has not changed the model. Whether to raise the
    assumptions is a separate decision; if they change, both versions will be reported.
 
-## 6. Locked Changed-Input Record
+## 7. Locked Changed-Input Record
 
-**Correction (December 1, 2026):** this is the Project 2 record, not the capstone's. The submitted version said the
-prediction was written without AI. That is not accurate. Miles typed it, and it was on GitHub before the first saved
-run. Before that, Claude chose the input, suggested that "no mix" might work, gave the result of a similar test and
-provided a sentence to fill in. Claude also wrote and ran the first test, then explained the result before Miles wrote
-the two explanations below. The capstone will not use this as AI-closed evidence. Details: `docs/ai-disclosures.md`.
+Copied from `docs/locked-prediction.md`. The prediction was written by me with AI tools closed and committed before the run: commit [`a1b05a2`](https://github.com/mnine393/FIN439-Capstone/commit/a1b05a2), 2026-12-08 18:25 Eastern. The run is commit `5ef64a4`, 20 minutes later. Units: US dollars; values per share.
 
-### Before the run (Project 2 prediction, written with AI help)
+**Diagnosis of the divergence:** direction right, size wrong (5.8% against about 3%) because the extra profit flows straight to free cash flow while reinvestment is unchanged; decision effect wrong because Lilly fails the discount rule by a wide margin ($513 against the $1,446 needed) and two review gates were still closed.
 
-- **Locked:** 2026-11-12 15:48 (Eastern), committed to GitHub before any run with the changed input.
-- **Changed input:** VT (global stocks) expected annual return.
-- **Old value:** 9.88% a year (all-history estimate from monthly returns, July 2008 to September 2026).
-- **New value:** 7.88% a year (2 percentage points lower). Every other input unchanged: decision date 2026-09-30, CPI as known 3.35%, objective 7.35%, all mandate limits.
-- **My prediction, typed by me after help from Claude, exactly as written:**
+Written by: Miles Nine
+Date and time written:12/8  6:16 pm
+AI tools closed while writing (yes / no):Yes
 
-> If VT's expected return drops 2 points, I predict the portfolio mix will go down %. The chance of hitting the goal will go down by about 8%. And my recommendation will change because VT is the biggest percentage of my portfolio.
+### The one input I will change
 
-- **Expected direction:** VT's weight down; the chance of hitting the goal down by about 8 percentage points; the recommendation changes.
+Input name: Operating Income for Lilly
+Current value: $26.3 billion
+New value: $30 billion 
 
-### After the run
+### Why I chose this input operating income is very important to a company as it is how much money they are making and money is like air to a business
 
-First run by Claude, using the code saved as `locked_run.py`, after the prediction was committed (commit `c0e9dda`, 2026-11-12 15:48); output saved in
-`output/locked_run_output.txt` and reproduced exactly on 2026-11-17.
 
-| | Before (VT 9.88%) | After (VT 7.88%) | Predicted |
+
+### My prediction, before the run
+
+What I expect to happen to the company value: I expect the companies value to increase
+
+
+What I expect to happen to the portfolio suggestion: I expect a greater share of the company since it is growing and increasing in value, so we should buy more
+
+
+Roughly how big I expect the change to be:3% increase
+
+
+### How I will judge whether I was right:  I will look at the results from my model and see if they make sense and are close. 
+
+
+
+---
+Do not edit anything above this line after it is committed. The result goes in a new section below, after the run.
+
+### After the run (added after commit a1b05a2; nothing above the line was changed)
+
+Run by Claude on 2026-12-08 with `run_changed_input.py`, decision date 2026-09-30, same prices, rates, rules, reviews
+and AI-check records before and after. Full output: `output/changed_input_run.json`.
+
+| | Before | After | Change |
 |---|---|---|---|
-| Optimizer's mix | SGOV 0 / IEF 10 / USIG 30 / VT 60 | **No mix meets the mandate** | VT weight goes down |
-| Chance of meeting the objective (the original mix held) | 47.2% | 36.3% (**-10.9 points**) | Down about 8 points |
-| Chance of dipping below $90 million (same mix) | 40.0% | 46.9% | Not predicted |
-| Median value after seven years (same mix) | $134.1 million | $122.4 million | Not predicted |
-| 60/40 benchmark, chance of meeting the objective | 44.3% | 32.5% | Not predicted |
+| Lilly fiscal 2025 operating income | $26,302 million | $30,000 million | +14.1% |
+| Five-year average operating margin used by the model | 27.07% | 28.20% | +1.13 points |
+| Base value per share | $485.14 | $513.41 | **+5.8%** |
+| Low and high values per share | $233.06 to $917.24 | $247.97 to $969.26 | |
+| Base value under the earlier long-run rule (equal to WACC) | $405.10 | $427.52 | +5.5% |
+| Price on 2026-09-30 | $1,157.08 | $1,157.08 | none |
+| Price divided by base value | 2.39 | 2.25 | |
+| Lilly's limit in the portfolio | 0% | 0% | none |
+| Portfolio suggestion | add nothing | add nothing | none |
 
-- **Direction:** as expected, everything got worse, and the chance of meeting the objective fell by about as much as
-  predicted (10.9 points against about 8).
-- **Where the prediction was wrong:** I expected the mix to shift away from VT. Instead the optimizer found no mix at all.
+Why Lilly still gets 0% after the change (all three gates, from the suggestion output):
+1. Price does not meet the 20% discount rule. To pass, the base value would need to be at least $1,446.35
+   ($1,157.08 / 0.80); it rose to $513.41.
+2. Waiting for Miles's review of the filing inputs (Lilly's operating income is derived, not reported).
+3. AI filing check is `not_run` for Lilly.
 
-**Effect on my decision (written by Miles after Claude explained the result; Claude edited the grammar):** It made me more sure about rejecting. I had guessed the chance of hitting the
-target would drop and that money would move out of VT, but it did more than that: it couldn't even find a mix that
-followed the rules and hit 7.35%, and the chance dropped by just under 11 points (47.2% to 36.3%). If stocks do just a
-little worse than expected, it completely breaks the optimizer, and a process with that little room for error isn't
-something a foundation should rely on. So it didn't change my mind; it confirmed it.
+How the prediction compares:
+- Company value: predicted an increase of about 3%; it rose 5.8%. Direction right, size about half the actual.
+- Portfolio suggestion: predicted a greater share of Lilly; the suggestion did not change and Lilly stayed at 0%.
 
-**Why my prediction was off (written by Miles after Claude explained the math; Claude edited the wording):** The problem was that no fund can be more than 60% of the portfolio. The best
-mix I could build was about 60% VT with the rest spread across the other funds, which got to roughly 7.4%, just above
-the 7.35% target. That's why only 2 of the mixes worked. After the test dropped VT's expected return, the best we
-could get was about 6.3%, way short of 7.35%. So the optimizer couldn't just shift the mix: to make up for VT earning
-less it would need more VT, but VT is capped at 60%, and the other 40% has to go to funds that earn way less, so they
-can't make up the gap. Even the best possible mix falls short. My guess was off because I thought it would just lower
-the chance, but instead it made the optimizer stop working, because no mix works.
+Cross-component path: the changed operating income entered the company valuation (the corporate component), changed
+the base value per share, and that value was passed to the portfolio rules (the investment component), where the
+discount rule and the two review gates decided the result.
+
+### My explanation (Miles, in my own words)
+
+Why was my size estimate off?
+
+The value rose more than I guessed because extra profit is pure profit. The money Lilly reinvests to grow doesn't change, so every extra dollar of profit becomes free cash flow. A small rise in profit makes a bigger rise in free cash flow, and that translates to its value.
+
+Why did the portfolio suggestion not change?
+
+Its stock price is far too expensive. The price is about $1,157, which is about 2.25 times its value of $513, so it doesn't pass my 20% discount rule. I also haven't reviewed Lilly's filing inputs yet, so its operating income is an estimate the code calculated. And Lilly's AI check hasn't been run yet.
+
+What would I do differently next time?
+
+Next time I would do a little more research and remember that a higher value doesn't mean to buy, even if the company is doing better. My system only really buys when the price is well below the value, and it checks the data first. So I would also do a data check first.
+
+*Process note: Claude explained the result after this prediction was committed. I then said these answers out loud, and Claude typed them in with light cleanup.*
+
+## 8. Limitations, and what they change
+
+| Limitation | What it changes in the decision |
+|---|---|
+| No test of whether past model values predicted later returns | The system is deferred, not approved |
+| Growth capped at 15% and fading to 2.5% after year 5; five-year average margins | Values for fast growers may be too low; a higher-cap sensitivity is a condition for approval |
+| Lilly, NVIDIA and Nike operating income is estimated by the code, not reported | Those stocks get 0% until I review the inputs |
+| AI check run on one company; no attempt passed in full; the guard rejected one correct margin answer over a space ("32 %" against "32%") | A failed check gives 0%; the guard's number matching is a known false-rejection to fix |
+| Banks and companies without standard labels cannot be valued | JPMorgan Chase is excluded; Tesla relies on Project 1 |
+| Tesla's Project 1 value is dated September 24, not September 30 | Reported side by side; not blended |
+| The long-run rule was changed after I had seen that every value was below its price | Both rules' values are reported in every result |
+| Taxes and trading costs of adding stocks are ignored | Any future purchase would need them |
+
+## 9. Cold run
+
+Run by Claude on 2026-12-10, from a new empty folder, exactly as a stranger would follow the README:
+
+| Step | Result | Time (Eastern) |
+|---|---|---|
+| `git clone https://github.com/mnine393/FIN439-Capstone.git` (commit `5ef64a4`) | Cloned | 11:54:51 |
+| New virtual environment, Python 3.13.14; `pip install -r requirements.txt` | Installed with no errors (only a "new pip available" notice) | 11:55:01 to 11:56:32 |
+| `python -m pytest -q` with no keys and no SEC contact set | **208 passed** in 3 minutes 34 seconds | 11:56:32 |
+| Start the app; request the home page, a Nike valuation and the saved Alphabet AI check | 200, 200, 200 | 12:00:08 to 12:00:29 |
+
+**Offline check (same day):** with the network deliberately blocked inside Python, all six default companies valued
+from the saved data (JPMorgan Chase correctly "not suitable") and the suggestion ran. **First failure:** none. Known
+setup limits: Windows users may need `py` instead of `python`; tickers or dates beyond the saved data need internet and
+an `SEC_USER_AGENT` contact; a new AI check needs a Purdue key.
+
+## 10. AI use
+
+| Tool and version | Dates | What it did | Check and disposition |
+|---|---|---|---|
+| Claude Code desktop app, Claude Opus 5.5 (Anthropic) | 2026-11-30 to 2026-12-10 | Planned the capstone, wrote the instructions for Codex, reviewed and repaired code (section 11), wrote the Stocks page, `run_changed_input.py` and `run_capstone.py`, ran every test and live check, drafted the documents from my answers | Every number in these documents comes from a saved output; my decisions and words are quoted and marked |
+| OpenAI Codex CLI 0.169.0, GPT-5.6-Terra | 2026-12-01 to 2026-12-02 | Wrote `dcf.py`, `dcf_data.py`, `tesla_bridge.py`, `sizing.py`, `ai_filing_check.py`, `run_ai_check.py` and their tests in steps | Claude ran the tests (Codex could not run Python here) and sent failures back; section 11 lists what was wrong |
+| Purdue GenAI Studio API, gpt-oss:120b | 2026-12-08 | The in-system filing check: three Alphabet attempts | Guarded by code; challenged by me (section 6) |
+| Project 2 tools | 2026-11-10 to 2026-11-23 | See `docs/project2-submitted/validation-and-ai-use.md` | Unchanged |
+
+The full task-by-task log is `docs/ai-use-log.md`; the disclosure summary is `docs/ai-disclosures.md`.
+
+## 11. Material AI errors caught in the capstone
+
+1. **Sent my email to Yahoo.** Codex's first price download put my SEC contact in the Yahoo request. Claude found it
+   before it ran; the contact now goes only to sec.gov, and a test checks it.
+2. **Beta was always 1.0, and no data was downloaded.** The first valuation build skipped the downloads; caught by
+   running it live.
+3. **Debt rule no company could meet.** The first debt rule (Claude's instruction) required three labels together;
+   rewritten as four documented rules.
+4. **Monthly prices where daily were needed,** and companies without an "operating income" label failed (Lilly,
+   Nike); fixed with the daily check and rules B and C, which force review.
+5. **Tesla had no price; sizing lost three valuation outputs in a refactor; a backtest row was mislabeled.** Found in
+   Claude's live check, fixed in step 3B.
+6. **The AI check read the table of contents.** Codex's section finder would have sent the AI a one-line contents entry
+   instead of Item 7. Fixed to use line-start headings and the longest span; checked on five real 10-Ks.
+7. **A general review could lift the AI half-limit,** contrary to my rules; removed.
+8. **Purdue's AI:** missed reported figures, stitched quotes together and divided total revenue by capital spending
+   and called it sales to capital (section 6). The guard rejected those answers.

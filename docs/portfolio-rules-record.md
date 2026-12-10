@@ -53,7 +53,8 @@ then replied, exactly as typed:
 
 **Where these rules came from:** Claude suggested every rule below except using the DCF base value and the first five
 companies, which Miles chose. Miles adopted them for testing. Claude's reasons are not Miles's reasons. Miles's own
-reasons: **to be completed by Miles.**
+reasons: **not given.** On 2026-12-10 Miles chose to leave these rules as adopted for testing without his own reasons
+yet. His own reasoning is recorded for the rule he changed (rule change 1, below) and in `data-card-dcf.md`.
 
 | Rule | Adopted for testing | Miles's earlier answer |
 |---|---|---|

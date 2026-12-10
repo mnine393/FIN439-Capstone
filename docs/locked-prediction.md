@@ -81,4 +81,4 @@ What would I do differently next time?
 
 Next time I would do a little more research and remember that a higher value doesn't mean to buy, even if the company is doing better. My system only really buys when the price is well below the value, and it checks the data first. So I would also do a data check first.
 
-Process note: Claude explained the result after this prediction was committed
+*Process note: Claude explained the result after this prediction was committed. I then said these answers out loud, and Claude typed them in with light cleanup.*

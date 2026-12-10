@@ -136,6 +136,16 @@ Miles first said the model was too low. After weighing it he kept the model's nu
 Google's value at 15% growth and a 32% margin will be shown as a second version. It will be run only after Miles's
 locked prediction is committed, so no new valuation result is seen before the prediction is written.
 
+Run on 2026-12-09, after the locked prediction (commit a1b05a2), decision date 2026-09-30:
+
+| Google version | Growth, years 1 to 5 | Margin | Base value per share | Earlier long-run rule | Price | Price / value |
+|---|---|---|---|---|---|---|
+| Main (model numbers, Miles's choice) | 12.51% | 29.51% | $167.39 | $153.83 | $344.08 | 2.06 |
+| Second (latest year from the filing) | 15.00% | 32.00% | $206.22 | $187.99 | $344.08 | 1.67 |
+
+To pass the 20% discount rule Google's base value would need to be at least $430.10. Neither version passes, and
+Google's AI check is `failed`, so its limit is 0% under both.
+
 ### Rule change: long-run return on new investment (2026-12-08)
 
 - **Before:** after year 10, new investment earns exactly WACC, so growth adds no value.
