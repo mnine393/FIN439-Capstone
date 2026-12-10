@@ -74,7 +74,7 @@ web chat, and `--manual-output answer.txt` runs the same guard on the pasted ans
 python -m pytest -q
 ```
 
-208 tests, no network and no AI calls. They include a hand-calculated DCF, the Project 1 Tesla values, the date and
+279 tests (208 for Compass and the capstone in `tests/`, 71 for the Project 1 Tesla model in `tesla/`), no network and no AI calls. They include a hand-calculated DCF, the Project 1 Tesla values, the date and
 privacy rules, every portfolio gate and the AI guard.
 
 ## Capstone files

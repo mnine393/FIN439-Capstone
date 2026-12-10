@@ -34,7 +34,7 @@ repairs made to them, are in `docs/reuse-and-repair.md`.
 
 ## 2. Tests
 
-`python -m pytest -q` runs **208 tests; all 208 pass** (2026-12-10, also in the cold run). No test calls the network or an AI service.
+`python -m pytest -q` runs **279 tests; all pass** (2026-12-10): 208 Compass and capstone tests in `tests/` (also run in the cold run) and 71 Project 1 Tesla model tests in `tesla/`. No test calls the network or an AI service.
 
 | What is tested | How |
 |---|---|
@@ -270,7 +270,7 @@ Run by Claude on 2026-12-10, from a new empty folder, exactly as a stranger woul
 |---|---|---|
 | `git clone https://github.com/mnine393/FIN439-Capstone.git` (commit `5ef64a4`) | Cloned | 11:54:51 |
 | New virtual environment, Python 3.13.14; `pip install -r requirements.txt` | Installed with no errors (only a "new pip available" notice) | 11:55:01 to 11:56:32 |
-| `python -m pytest -q` with no keys and no SEC contact set | **208 passed** in 3 minutes 34 seconds | 11:56:32 |
+| `python -m pytest -q tests` with no keys and no SEC contact set | **208 passed** in 3 minutes 34 seconds | 11:56:32 |
 | Start the app; request the home page, a Nike valuation and the saved Alphabet AI check | 200, 200, 200 | 12:00:08 to 12:00:29 |
 
 **Offline check (same day):** with the network deliberately blocked inside Python, all six default companies valued
