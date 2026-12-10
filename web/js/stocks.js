@@ -202,17 +202,47 @@ function missingOutputs(item) {
     ? `<div class="banner caution" style="margin-top:12px"><span>!</span><span>Not available yet: ${escapeHtml(missing.join(", "))}.</span></div>` : "";
 }
 
+// Show large raw amounts in messages (for example 26302000000.0) as "$26.3 billion".
+function readableNumbers(line) {
+  return String(line).replace(/-?\b\d{7,}(?:\.\d+)?\b/g, (text) => {
+    const n = Number(text);
+    return Math.abs(n) >= 1e9 ? `$${(n / 1e9).toFixed(1)} billion` : `$${(n / 1e6).toFixed(1)} million`;
+  });
+}
+
 function listBox(title, lines, tone) {
   if (!lines?.length) return "";
   return `<div class="banner ${tone}" style="margin-top:12px"><span>${tone === "caution" ? "!" : "i"}</span><span><b>${escapeHtml(title)}</b>
-    <ul style="margin:6px 0 0;padding-left:18px">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></span></div>`;
+    <ul style="margin:6px 0 0;padding-left:18px">${lines.map((line) => `<li>${escapeHtml(readableNumbers(line))}</li>`).join("")}</ul></span></div>`;
+}
+
+const COMPARE_PERCENT = new Set(["risk_free", "equity_risk_premium", "cost_of_equity", "wacc"]);
+
+function compareValue(name, value) {
+  if (typeof value === "number") {
+    if (COMPARE_PERCENT.has(name)) return `${(value * 100).toFixed(2)}%`;
+    if (name === "price") return dollars(value);
+    if (name.endsWith("_millions")) return `${value.toLocaleString("en-US")} million`;
+    return value.toLocaleString("en-US");
+  }
+  if (Array.isArray(value)) return value.length ? value.join(", ") : "none";
+  return value === null || value === undefined ? "—" : String(value);
+}
+
+function compareCell(name, side) {
+  if (side === null || side === undefined) return "—";
+  if (typeof side !== "object" || Array.isArray(side)) return escapeHtml(compareValue(name, side));
+  const main = escapeHtml(compareValue(name, side.value));
+  const date = side.as_of ?? side.date;
+  const notes = [date ? `as of ${date}` : "", side.reason ?? "", side.source ?? "", side.method ?? side.basis ?? ""].filter(Boolean);
+  return `<b>${main}</b>${notes.length ? `<br><span class="muted" style="font-size:13px">${escapeHtml(notes.join(" · "))}</span>` : ""}`;
 }
 
 function teslaCard(item) {
   const p = item.primary;
   const scenarios = Object.entries(p.scenarios ?? {}).map(([name, value]) => [escapeHtml(name), dollars(value)]);
   const comparison = Object.entries(item.comparison ?? {}).map(([name, row]) => [
-    escapeHtml(name.replace(/_/g, " ")), escapeHtml(JSON.stringify(row.project_one ?? "—")), escapeHtml(JSON.stringify(row.compass ?? "—")),
+    escapeHtml(name.replace(/_/g, " ").replace(/\bwacc\b/, "weighted average cost of capital")), compareCell(name, row.project_one), compareCell(name, row.compass),
     row.material ? `<span class="chip fail"><span class="mark">!</span><span>Material</span></span>` : "—",
   ]);
   const basic = item.compass_basic_dcf ?? {};

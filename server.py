@@ -147,6 +147,8 @@ def clean(value, key: str | None = None):
             "savings", "monthly_contribution", "goal", "monthly_expenses", "other_cash",
             "cash_flow_amount",
         }
+        if key == "value" and abs(value) < 1:
+            return value  # rates such as a 4.99% risk-free rate; rounding to cents would hide the difference
         if key and ("dollar" in key or key in money_names):
             return round(value, 2)
         return value
