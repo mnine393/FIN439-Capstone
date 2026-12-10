@@ -1,0 +1,44 @@
+FIN 439 Capstone, Video 3: Committee presentation
+Miles Nine · https://youtu.be/9-EAh3fb078 · 5:15 · YouTube, Unlisted · recorded 2026-12-10
+
+Transcript: YouTube automatic captions, corrected only for misheard names and terms (for example "Cloud" to "Claude",
+"codeex" to "Codex", "produce" to "Purdue's", "Lily" to "Lilly", file names). Everything else is as spoken.
+
+0:02 So, this is Compass running live.
+0:07 It's valuing six companies as of September 30th, 2026 and passing
+0:14 each value to the Meridian portfolio rules. I'm Miles Nine.
+0:21 For AI use, I used Claude to plan this project, write and check a lot of the code and to
+0:28 help me draft my documents. OpenAI's Codex wrote most of the engine and Purdue's GenAI Studio reads the 10-K
+0:37 filings inside the system. The analysis choices and the decision are all mine.
+0:43 This is for education and not investment advice.
+0:48 show. So, as this finishes, the question for this committee is, should Meridian
+0:55 add individual stocks and should you use this system to decide? Meridian has $100
+1:02 million, pays out 750,000 per quarter, and needs about 7.35% a year.
+1:13 So looking at the suggesting section, here's what the system found. Every company is priced well above its value.
+1:24 Lilly is at $1,157 against a value of 485.
+1:32 NVIDIA 228 against 61. Alphabet 344 against 167. Nike is the closest at 35
+1:42 against 33, but still not 20% below. JPMorgan can't be valued because banks
+1:50 don't fit this method. So, the system says add nothing.
+1:57 But here's my real concern. If we scroll down and look,
+2:03 we can see at this line that the the market is pricing NVIDIA and Lilly to grow more than 30% a year for 5 years.
+2:15 My model caps growth at 15. So either the market is too optimistic or my model is too cautious for
+2:24 exceptional companies. The system can't tell which.
+2:28 So my recommendation has two parts. First the action keep the
+2:35 portfolio as is 3% in SGOV 37% in IEF 60%
+2:43 in VT. Not just because these stocks are bad but because we can't trust the system to
+2:51 act on them yet. The condition the current mix is expected to return about 7%. a little below the objective. If the
+3:00 committee wants more aggressive growth, that's a separate conversation and shouldn't reset rest on the values yet.
+3:08 Second, the system I recommend defer it works as built and its brakes work.
+3:18 The AI check caught made up quotes and locked my prediction showed that a higher value alone doesn't trigger a purchase.
+3:28 But a system that won't buy some of the best companies in the world needs more testing before you rely on it.
+3:37 Moving over to look at this.
+3:40 What it can't establish whether its values are right because there's no test of the past values against later returns.
+3:51 The operating income for Lilly, NVIDIA, and Nike is estimated by the code and I haven't reviewed it.
+4:00 The and the AI check has only one run on the company has only run on one company.
+4:12 So what would move it to approve a test of past values against later returns? my
+4:19 review of those filing numbers. A sidebyside run with a higher growth cap and AI checks that pass.
+4:30 Reversal triggers buy if a stock falls to at least 20% below
+4:38 its value and passes the review and AI checks. Approve the system once the four test done and the value makes sense.
+4:48 reject if testing shows its values did no better than chance. So
+4:56 my ask tell me whether Meridian wants to be more aggressive growth than its current mixes give.
+5:05 Approve keeping the current mix this quarter and defer the decision on the system until those tests are actually done. Thank you.

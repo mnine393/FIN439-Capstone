@@ -1,0 +1,47 @@
+FIN 439 Capstone, Video 1: How I built it with AI
+Miles Nine · https://youtu.be/In308R64ZaE · 5:16 · YouTube, Unlisted · recorded 2026-12-10
+
+Transcript: YouTube automatic captions, corrected only for misheard names and terms (for example "Cloud" to "Claude",
+"codeex" to "Codex", "produce" to "Purdue's", "Lily" to "Lilly", file names). Everything else is as spoken.
+
+0:01 Hi, I'm Miles Nine. Two statements before we get into this. For my AI use, I used
+0:07 Claude from Anthropic to plan this project. It also wrote and checked some
+0:14 of my code and helped me draft the documents from my answers. I then used
+0:21 OpenAI's Codex to write most of the engine and Purdue's GenAI Studio. GenAI Studio reads the company filings inside
+0:29 the system, but the analysis choices and the decision are all mine. And this is for education and is not investment advice.
+0:40 For my capstone, I build on two things I already had. Project one was my Tesla valuation model. Project two was
+0:49 Compass, a portfolio tool for the Meridian Foundation, which is a $100 million endowment.
+0:56 The Capstone really joins them together.
+1:00 Compass now values companies from their SEC filings and passes each to the portfolio rules, which decide whether to buy the stock and how much.
+1:13 So, here's how the work was split.
+1:18 I made the decisions what to build, which rules to adopt, and what to recommend. Claude then helped me to plan
+1:27 the steps and write instructions for Codex. Then I used Codex to write the code. Codex
+1:36 couldn't run Python on my computer, so Claude ran the test and sent the failures back for me.
+1:43 AI got a lot wrong, though.
+1:46 Four examples of this are the first one being Codex's first price download would have sent my email address to Yahoo.
+1:54 Claude caught it before it ran. And now my contact only goes to the SEC. And Claude checks this. The first valuation
+2:02 build said every company's beta was exactly one because it never actually really downloaded the data. The third
+2:10 problem was the AI filing check was going to send the AI table of contents instead the of the actual section of the
+2:20 10-K. That's fixed and checked on five filings.
+2:25 And finally, there was a side door in my rules that let a general reviewed note undo it penalty the AI had found. Claude removed this for me.
+2:37 So now moving over to here, the most important AI story is the one inside the
+2:43 system. Purdue's AI reads Alphabet's annual report and checks my model's
+2:51 assumptions. It has to quote the filing word for word.
+2:58 So the first time it said not found for everything, but the filing plainly
+3:05 showed revenue of 15% and operating margin of 32%.
+3:10 I caught that part and part of this was our fault. We asked
+3:17 whether the filing mentioned the base case and no filing does. So I changed
+3:24 the rule. If AI finds nothing, the stock gets 0%. Because we don't know anything about it, and we reworded the questions.
+3:35 The next two answers were better, but the AI stitched sentences together and called them quotes and calculated sales
+3:43 to capital by dividing total revenue by one year of spending, which is the
+3:50 wrong ratio. My code checks every quote so it's rejected
+3:57 those answers. The AI helps it never really gets to excite to decide.
+4:06 One more thing I did differently this time in project two. My prediction was written with help from Claude and I corrected that for my disclosures.
+4:17 For the capstone, I wrote my prediction with AI every AI closed. Claude only
+4:25 gave me a blank form and the current valuation of the input that I picked.
+4:33 So I then committed this to GitHub before the run and this time stamp proves that and shows that.
+4:43 So what I learned from all this, the most useful part of this system isn't the valuation.
+4:52 It's the brakes.
+4:55 It's the date, the date checks, the review gates, the quote check on the AI, and the writing prediction before
+5:03 looking. Every one of them caught something. Next time I do my own review of the data before trusting any output.
+5:15 Thank you.

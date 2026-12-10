@@ -1,0 +1,44 @@
+FIN 439 Capstone, Video 2: Technical overview
+Miles Nine · https://youtu.be/dNzZMRi5jO8 · 5:43 · YouTube, Unlisted · recorded 2026-12-10
+
+Transcript: YouTube automatic captions, corrected only for misheard names and terms (for example "Cloud" to "Claude",
+"codeex" to "Codex", "produce" to "Purdue's", "Lily" to "Lilly", file names). Everything else is as spoken.
+
+0:00 Hi, I'm Miles Nine. First, I want to start by disclosing my AI use. So, I used
+0:08 Claude to help plan this project and write much of the code and to help me draft my documents. Then, I used
+0:16 OpenAI's Codex to write most of the engine and Purdue's GenAI Studio reads
+0:22 the 10-K filings inside the system. The analysis choices and the decision are all mine. This is for education purposes and is not investment advice.
+0:36 This is the technical overview of Compass: data valuation portfolio decision and testing.
+0:46 So looking at the Run it section, a stranger installs it with pip, runs Python, run.py, and click stocks.
+0:58 The six companies run from save data with no internet and no key. A cold run from GitHub into an empty folder past every test.
+1:10 So step one is the data And for this, we're going to look at dcf_data.py.
+1:22 This reads each company's SEC filings, and every number must be public by September 30th, 2026. If a company
+1:32 doesn't report a standard label, the code doesn't guess it quietly, it estimates the number and flags it for my review.
+1:44 Next, looking at dcf.py, step two is a 10-year free cash flow model. Growth is capped at 15%.
+1:57 Then fades to 2.5% discounted at the weighted average cost
+2:04 of capital. After year 10, I choose a halfway rule because strong companies
+2:11 keep part of their edge. The old rule values are still reported.
+2:17 So, let's go look at the app.
+2:24 So, we click on the stock tab and scroll down. Every company is priced
+2:31 well above its value. For NVIDIA and Lilly, today's prices need more than 30%
+2:38 growth a year, and my model caps it at 15. So, let's go look at Lilly's card.
+2:51 Lilly's operating income could be 26 or 43 billion depending on the method.
+2:59 So, the system won't act until I check the 10-Ks.
+3:06 Now, looking at the Tesla card,
+3:16 Tesla uses my project one model. This is my cross component test. The two components use different prices, dates,
+3:25 and risk-free rates. So the bridge says not compatible and refuses to blend them.
+3:37 So moving back to the VS Code, step three is the portfolio decision. In
+3:48 sizing.py, a stock needs a price of at least 20% below its value. If the data
+3:56 needs reviewed or the AI check fails or found nothing, it gets zero. Each
+4:04 stock is capped at 5% and all stocks at 20%.
+4:15 Step four is the AI component. run_check
+4:22 in ai_filing_check.py Purdue's model reads the 10-K and says whether it
+4:30 supports my assumptions with a quote then guard
+4:36 response as you can see here checks every quote word for word against the filing and if anything fails the
+4:45 answer is rejected and never repaired.
+4:50 Looking at this testing showed that 279
+4:59 tests passed including a hand calculated valuation and my project one values.
+5:08 Now moving back to my locked prediction,
+5:18 I raised Lilly's operating income to 30 billion. The values rose 5.8% more than
+5:27 my 3% guess, but the suggestion didn't change because Lilly still fails the discount rule.
+5:36 So that's the system and thank you.
